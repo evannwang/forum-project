@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>业主论坛</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background-color: #f5f5f5;
+            line-height: 1.6;
+        }
+        
+        .header {
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 0 24px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1890ff;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .search-input {
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            width: 200px;
+            outline: none;
+        }
+        
+        .search-input:focus {
+            border-color: #1890ff;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            background: white;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #1890ff;
+            color: white;
+            border-color: #1890ff;
+        }
+        
+        .btn-primary:hover {
+            background: #40a9ff;
+        }
+        
+        .btn-danger {
+            background: #ff4d4f;
+            color: white;
+            border-color: #ff4d4f;
+        }
+        
+        .btn-danger:hover {
+            background: #ff7875;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px 16px;
+        }
+        
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        
+        .page-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 0;
+        }
+        
+        .filters {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .select {
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            background: white;
+            cursor: pointer;
+        }
+        
+        .post-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 12px;
+            padding: 16px;
+            transition: box-shadow 0.3s;
+        }
+        
+        .post-card:hover {
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+        
+        .post-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .post-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #1890ff;
+            margin: 0;
+            flex: 1;
+            min-width: 0;
+            line-height: 1.4;
+            cursor: pointer;
+        }
+        
+        .post-title:hover {
+            color: #40a9ff;
+        }
+        
+        .tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .tag {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .tag-pinned {
+            background: #fff2f0;
+            color: #ff4d4f;
+            border: 1px solid #ffccc7;
+        }
+        
+        .tag-featured {
+            background: #fffbe6;
+            color: #faad14;
+            border: 1px solid #ffe58f;
+        }
+        
+        .tag-category {
+            background: #e6f7ff;
+            color: #1890ff;
+            border: 1px solid #91d5ff;
+        }
+        
+        .post-meta {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            color: #666;
+            font-size: 13px;
+            gap: 12px;
+        }
+        
+        .avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #666;
+            font-size: 12px;
+        }
+        
+        .post-content {
+            color: #333;
+            margin-bottom: 12px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-size: 14px;
+            line-height: 1.5;
+            max-height: 60px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+        
+        .post-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: #666;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        
+        .stat:hover {
+            color: #1890ff;
+        }
+        
+        .empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+        }
+        
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            width: 90%;
+            max-width: 500px;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 0;
+        }
+        
+        .close {
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            outline: none;
+        }
+        
+        .form-input:focus, .form-textarea:focus {
+            border-color: #1890ff;
+        }
+        
+        .form-textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 24px;
+            gap: 8px;
+        }
+        
+        .page-btn {
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .page-btn:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+        
+        .page-btn.active {
+            background: #1890ff;
+            color: white;
+            border-color: #1890ff;
+        }
+        
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .error {
+            background: #fff2f0;
+            color: #ff4d4f;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            border: 1px solid #ffccc7;
+        }
+        
+        .success {
+            background: #f6ffed;
+            color: #52c41a;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            border: 1px solid #b7eb8f;
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                padding: 0 16px;
+                flex-direction: column;
+                height: auto;
+                padding: 16px;
+            }
+            
+            .search-box {
+                width: 100%;
+                justify-content: space-between;
+                margin-top: 12px;
+            }
+            
+            .search-input {
+                flex: 1;
+                margin-right: 12px;
+            }
+            
+            .container {
+                padding: 16px 8px;
+            }
+            
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="/" class="logo">业主论坛</a>
+        <div class="search-box">
+            <input type="text" class="search-input" placeholder="搜索帖子..." id="searchInput">
+            <button class="btn btn-primary" onclick="showCreateModal()" id="createBtn">发帖</button>
+            <div class="user-info" id="userInfo" style="display: none;">
+                <span id="userName"></span>
+                <button class="btn" onclick="logout()">退出</button>
+            </div>
+            <div id="loginBtns">
+                <button class="btn" onclick="showLoginModal()">登录</button>
+                <button class="btn" onclick="showRegisterModal()">注册</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">全部帖子</h1>
+            <div class="filters">
+                <select class="select" id="categoryFilter">
+                    <option value="">全部分类</option>
+                    <option value="综合讨论">综合讨论</option>
+                    <option value="投诉建议">投诉建议</option>
+                    <option value="意见建议">意见建议</option>
+                    <option value="公告通知">公告通知</option>
+                    <option value="活动聚会">活动聚会</option>
+                </select>
+                <select class="select" id="sortFilter">
+                    <option value="newest">最新</option>
+                    <option value="oldest">最早</option>
+                    <option value="mostViewed">最多浏览</option>
+                    <option value="mostLiked">最多点赞</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="errorContainer"></div>
+        <div id="postsContainer">
+            <div class="loading">加载中...</div>
+        </div>
+        
+        <div class="pagination" id="pagination">
+            <!-- 分页按钮将在这里动态生成 -->
+        </div>
+    </div>
+
+    <!-- 发帖模态框 -->
+    <div class="modal" id="createModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">发布新帖子</h3>
+                <span class="close" onclick="hideCreateModal()">&times;</span>
+            </div>
+            <form id="createForm">
+                <div class="form-group">
+                    <label class="form-label">标题</label>
+                    <input type="text" class="form-input" id="postTitle" placeholder="请输入帖子标题" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">分类</label>
+                    <select class="form-input" id="postCategory" required>
+                        <option value="综合讨论">综合讨论</option>
+                        <option value="投诉建议">投诉建议</option>
+                        <option value="意见建议">意见建议</option>
+                        <option value="公告通知">公告通知</option>
+                        <option value="活动聚会">活动聚会</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">内容</label>
+                    <textarea class="form-textarea" id="postContent" placeholder="请输入帖子内容" required></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn" onclick="hideCreateModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">发布</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 登录模态框 -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">用户登录</h3>
+                <span class="close" onclick="hideLoginModal()">&times;</span>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">邮箱</label>
+                    <input type="email" class="form-input" id="loginEmail" placeholder="请输入邮箱" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">密码</label>
+                    <input type="password" class="form-input" id="loginPassword" placeholder="请输入密码" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn" onclick="hideLoginModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">登录</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 注册模态框 -->
+    <div class="modal" id="registerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">用户注册</h3>
+                <span class="close" onclick="hideRegisterModal()">&times;</span>
+            </div>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label class="form-label">用户名</label>
+                    <input type="text" class="form-input" id="registerUsername" placeholder="请输入用户名" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">邮箱</label>
+                    <input type="email" class="form-input" id="registerEmail" placeholder="请输入邮箱" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">密码</label>
+                    <input type="password" class="form-input" id="registerPassword" placeholder="请输入密码" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn" onclick="hideRegisterModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">注册</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let currentUser = null;
+        let currentPage = 1;
+        let postsPerPage = 10;
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+            loadPosts();
+            setupEventListeners();
+        });
+
+        // 检查用户认证状态
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            if (token) {
+                try {
+                    const payload = JSON.parse(atob(token.split('.')[1]));
+                    if (payload.exp * 1000 > Date.now()) {
+                        currentUser = payload;
+                        updateUI();
+                    } else {
+                        localStorage.removeItem('token');
+                    }
+                } catch (e) {
+                    localStorage.removeItem('token');
+                }
+            }
+        }
+
+        // 更新UI
+        function updateUI() {
+            if (currentUser) {
+                document.getElementById('userInfo').style.display = 'flex';
+                document.getElementById('loginBtns').style.display = 'none';
+                document.getElementById('userName').textContent = currentUser.username;
+                document.getElementById('createBtn').style.display = 'inline-block';
+            } else {
+                document.getElementById('userInfo').style.display = 'none';
+                document.getElementById('loginBtns').style.display = 'flex';
+                document.getElementById('createBtn').style.display = 'none';
+            }
+        }
+
+        // 设置事件监听器
+        function setupEventListeners() {
+            document.getElementById('searchInput').addEventListener('input', debounce(loadPosts, 300));
+            document.getElementById('categoryFilter').addEventListener('change', loadPosts);
+            document.getElementById('sortFilter').addEventListener('change', loadPosts);
+            
+            document.getElementById('createForm').addEventListener('submit', handleCreatePost);
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            document.getElementById('registerForm').addEventListener('submit', handleRegister);
+        }
+
+        // 防抖函数
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // 加载帖子
+        async function loadPosts() {
+            try {
+                const search = document.getElementById('searchInput').value;
+                const category = document.getElementById('categoryFilter').value;
+                const sort = document.getElementById('sortFilter').value;
+                
+                const params = new URLSearchParams({
+                    page: currentPage,
+                    limit: postsPerPage,
+                    sort: sort
+                });
+                
+                if (search) params.append('search', search);
+                if (category) params.append('category', category);
+                
+                const response = await fetch(`/api/posts?${params}`);
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || '加载帖子失败');
+                }
+                
+                renderPosts(data.posts);
+                renderPagination(data.pagination);
+            } catch (error) {
+                showError('加载帖子失败: ' + error.message);
+            }
+        }
+
+        // 渲染帖子列表
+        function renderPosts(posts) {
+            const container = document.getElementById('postsContainer');
+            
+            if (posts.length === 0) {
+                container.innerHTML = '<div class="empty">暂无帖子</div>';
+                return;
+            }
+
+            container.innerHTML = posts.map(post => `
+                <div class="post-card">
+                    <div class="post-header">
+                        <h3 class="post-title" onclick="viewPost(${post.id})">${post.title}</h3>
+                        <div class="tags">
+                            ${post.is_pinned ? '<span class="tag tag-pinned">置顶</span>' : ''}
+                            ${post.is_featured ? '<span class="tag tag-featured">精华</span>' : ''}
+                            <span class="tag tag-category">${post.category}</span>
+                        </div>
+                    </div>
+                    <div class="post-meta">
+                        <div class="avatar">${post.author_name.charAt(0)}</div>
+                        <span>${post.author_name}</span>
+                        <span>${formatTime(post.created_at)}</span>
+                    </div>
+                    <div class="post-content">${post.content}</div>
+                    <div class="post-stats">
+                        <div class="stats">
+                            <div class="stat">👁️ ${post.view_count}</div>
+                            <div class="stat" onclick="likePost(${post.id})">👍 ${post.like_count}</div>
+                            <div class="stat">💬 ${post.comment_count}</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 渲染分页
+        function renderPagination(pagination) {
+            const container = document.getElementById('pagination');
+            
+            if (pagination.pages <= 1) {
+                container.innerHTML = '';
+                return;
+            }
+            
+            let html = '';
+            
+            // 上一页
+            html += `<button class="page-btn" ${pagination.page === 1 ? 'disabled' : ''} onclick="changePage(${pagination.page - 1})">上一页</button>`;
+            
+            // 页码
+            for (let i = 1; i <= pagination.pages; i++) {
+                if (i === 1 || i === pagination.pages || (i >= pagination.page - 1 && i <= pagination.page + 1)) {
+                    html += `<button class="page-btn ${i === pagination.page ? 'active' : ''}" onclick="changePage(${i})">${i}</button>`;
+                } else if (i === pagination.page - 2 || i === pagination.page + 2) {
+                    html += '<span class="page-btn" style="border:none;cursor:default;">...</span>';
+                }
+            }
+            
+            // 下一页
+            html += `<button class="page-btn" ${pagination.page === pagination.pages ? 'disabled' : ''} onclick="changePage(${pagination.page + 1})">下一页</button>`;
+            
+            container.innerHTML = html;
+        }
+
+        // 切换页面
+        function changePage(page) {
+            currentPage = page;
+            loadPosts();
+        }
+
+        // 格式化时间
+        function formatTime(timeStr) {
+            const now = new Date();
+            const postTime = new Date(timeStr);
+            const diff = now - postTime;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            
+            if (days === 0) {
+                return '今天';
+            } else if (days === 1) {
+                return '昨天';
+            } else if (days < 7) {
+                return `${days}天前`;
+            } else {
+                return timeStr.split('T')[0];
+            }
+        }
+
+        // 查看帖子详情
+        function viewPost(id) {
+            window.open(`/post.html?id=${id}`, '_blank');
+        }
+
+        // 点赞帖子
+        async function likePost(postId) {
+            if (!currentUser) {
+                showLoginModal();
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/posts/${postId}/like`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || '操作失败');
+                }
+                
+                loadPosts(); // 重新加载帖子列表
+            } catch (error) {
+                showError('操作失败: ' + error.message);
+            }
+        }
+
+        // 模态框功能
+        function showCreateModal() {
+            if (!currentUser) {
+                showLoginModal();
+                return;
+            }
+            document.getElementById('createModal').style.display = 'block';
+        }
+
+        function hideCreateModal() {
+            document.getElementById('createModal').style.display = 'none';
+            document.getElementById('createForm').reset();
+        }
+
+        function showLoginModal() {
+            document.getElementById('loginModal').style.display = 'block';
+        }
+
+        function hideLoginModal() {
+            document.getElementById('loginModal').style.display = 'none';
+            document.getElementById('loginForm').reset();
+        }
+
+        function showRegisterModal() {
+            document.getElementById('registerModal').style.display = 'block';
+        }
+
+        function hideRegisterModal() {
+            document.getElementById('registerModal').style.display = 'none';
+            document.getElementById('registerForm').reset();
+        }
+
+        // 处理发帖
+        async function handleCreatePost(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('postTitle').value;
+            const category = document.getElementById('postCategory').value;
+            const content = document.getElementById('postContent').value;
+            
+            try {
+                const response = await fetch('/api/posts', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify({ title, category, content })
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || '发布失败');
+                }
+                
+                hideCreateModal();
+                loadPosts();
+                showSuccess('帖子发布成功！');
+            } catch (error) {
+                showError('发布失败: ' + error.message);
+            }
+        }
+
+        // 处理登录
+        async function handleLogin(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || '登录失败');
+                }
+                
+                localStorage.setItem('token', data.token);
+                currentUser = data.user;
+                updateUI();
+                hideLoginModal();
+                showSuccess('登录成功！');
+            } catch (error) {
+                showError('登录失败: ' + error.message);
+            }
+        }
+
+        // 处理注册
+        async function handleRegister(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('registerUsername').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || '注册失败');
+                }
+                
+                localStorage.setItem('token', data.token);
+                currentUser = data.user;
+                updateUI();
+                hideRegisterModal();
+                showSuccess('注册成功！');
+            } catch (error) {
+                showError('注册失败: ' + error.message);
+            }
+        }
+
+        // 退出登录
+        function logout() {
+            localStorage.removeItem('token');
+            currentUser = null;
+            updateUI();
+            showSuccess('已退出登录');
+        }
+
+        // 显示错误信息
+        function showError(message) {
+            const container = document.getElementById('errorContainer');
+            container.innerHTML = `<div class="error">${message}</div>`;
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 5000);
+        }
+
+        // 显示成功信息
+        function showSuccess(message) {
+            const container = document.getElementById('errorContainer');
+            container.innerHTML = `<div class="success">${message}</div>`;
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 3000);
+        }
+
+        // 点击模态框外部关闭
+        window.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                e.target.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
